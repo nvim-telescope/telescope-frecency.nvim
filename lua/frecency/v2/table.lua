@@ -2,8 +2,7 @@ local EntryV2 = require "frecency.v2.entry"
 local log = require "frecency.log"
 local timer = require "frecency.timer"
 local wait = require "frecency.wait"
-local lazy_require = require "frecency.lazy_require"
-local async = lazy_require "plenary.async" --[[@as FrecencyPlenaryAsync]]
+local async = require "frecency.async"
 
 -- v1 record / data shape kept here because TableV2:from_v1 still consumes
 -- them for the v1 → v2 migration in 2.0.0.
@@ -100,7 +99,7 @@ function TableV2:wait_ready()
   timer.track "wait_ready() start"
   local t = 0.2
   while not rawget(self, "is_ready") do
-    async.util.sleep(t)
+    async.sleep(t)
     t = t * 2
   end
   timer.track "wait_ready() finish"
@@ -132,6 +131,37 @@ function TableV2:from_v1(v1_tbl)
     end)
     return tbl
   end)
+end
+
+---Rewrites the keys of records with `normalize`. Records whose keys become the
+---same are merged: their scores and access counts are added up, and the most
+---recent access is kept. This migrates databases written with "\" as the path
+---separator on Windows.
+---@param normalize fun(path: string): string
+---@return integer count of rewritten records
+function TableV2:normalize_paths(normalize)
+  local records = self.data.records
+  ---@type string[]
+  local targets = vim
+    .iter(records)
+    :map(function(path, _)
+      return normalize(path) ~= path and path or nil
+    end)
+    :totable()
+  for _, path in ipairs(targets) do
+    local record = records[path]
+    records[path] = nil
+    local key = normalize(path)
+    local existing = records[key]
+    records[key] = existing
+        and {
+          score = existing.score + record.score,
+          num_accesses = existing.num_accesses + record.num_accesses,
+          last_accessed = math.max(existing.last_accessed, record.last_accessed),
+        }
+      or record
+  end
+  return #targets
 end
 
 ---@return integer

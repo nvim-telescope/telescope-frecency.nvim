@@ -1,5 +1,5 @@
-if vim.fn.has "nvim-0.11.7" ~= 1 then
-  error "telescope-frecency.nvim requires Neovim v0.11.7 or higher (pin to ^1.0.0 for older Neovim)."
+if vim.fn.has "nvim-0.13" ~= 1 then
+  error "telescope-frecency.nvim requires Neovim v0.13 or higher: it runs on |vim.async|."
 end
 
 ---@type FrecencyDatabase?
@@ -39,7 +39,7 @@ local frecency = setmetatable({}, {
 })
 
 local function async_call(f, ...)
-  require("plenary.async").void(f)(...)
+  require("frecency.async").void(f)(...)
 end
 
 local setup_done = false

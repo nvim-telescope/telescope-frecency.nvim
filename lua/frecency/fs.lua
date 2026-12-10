@@ -1,12 +1,11 @@
 local config = require "frecency.config"
 local os_util = require "frecency.os_util"
 local log = require "frecency.log"
-local lazy_require = require "frecency.lazy_require"
-local async = lazy_require "plenary.async" --[[@as FrecencyPlenaryAsync]]
+local async = require "frecency.async"
 
 ---@class FrecencyFS
 local M = {
-  os_homedir = assert(vim.uv.os_homedir()),
+  os_homedir = os_util.normalize(assert(vim.uv.os_homedir())),
 }
 
 -- TODO: make this configurable

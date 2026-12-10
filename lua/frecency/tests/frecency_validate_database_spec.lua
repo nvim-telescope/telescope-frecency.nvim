@@ -1,5 +1,5 @@
 local util = require "frecency.tests.util"
-local async = require "plenary.async"
+local async = require "frecency.async"
 
 local filepath = util.filepath
 local make_epoch = util.make_epoch
@@ -47,7 +47,7 @@ describe("frecency", function()
         dir:joinpath("hoge1.txt"):rm()
 
         with_fake_vim_ui_select("y", function(called)
-          async.util.block_on(function()
+          async.block_on(function()
             frecency:validate_database(true)
           end)
 
@@ -74,7 +74,7 @@ describe("frecency", function()
         register("Hoge2.txt", make_epoch "2023-07-29T00:02:00+09:00")
 
         with_fake_vim_ui_select("y", function(_)
-          async.util.block_on(function()
+          async.block_on(function()
             frecency:validate_database(true)
           end)
         end)
@@ -92,7 +92,7 @@ describe("frecency", function()
   -- since opening the picker would close the one for the confirmation.
   describe("start with unlinked entries and vim.ui.select() returning at once", function()
     ---@param choice "y"|nil
-    ---@param callback fun(events: string[], finder: FrecencyFinder, dir: FrecencyPlenaryPath): nil
+    ---@param callback fun(events: string[], finder: FrecencyFinder, dir: FrecencyTestPath): nil
     local function with_deferred_choice(choice, callback)
       with_files({ "hoge1.txt", "hoge2.txt" }, { db_validate_threshold = 1 }, function(frecency, finder, dir)
         local register = make_register(frecency, dir)
