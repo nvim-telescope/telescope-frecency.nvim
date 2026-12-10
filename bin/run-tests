@@ -46,9 +46,9 @@ BEGIN {
 
 my %opt = (
     executable => 'nvim',
-    # TODO: use `master` once telescope.nvim merges nvim-telescope/telescope.nvim#3717
-    # (which moves its pickers onto `vim.async`) into `next` and `next` into `master`.
-    telescope_ref => 'pr/vim-async',
+    # TODO: use `master` once telescope.nvim merges `next` (which moves its
+    # pickers onto `vim.async`) into `master`.
+    telescope_ref => 'next',
 );
 GetOptions(
     \%opt, qw(
