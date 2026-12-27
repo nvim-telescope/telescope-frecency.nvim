@@ -62,7 +62,7 @@ function EntryMaker:create(filepath_formatter, workspaces, workspace_tag)
         local matched
         if workspaces then
           matched = vim.iter(workspaces):find(function(workspace)
-            return not not entry.name:find(workspace, 1, true)
+            return fs.starts_with(entry.name, workspace)
           end)
         end
         local items = self:items(entry, matched, workspace_tag, filepath_formatter(matched))
